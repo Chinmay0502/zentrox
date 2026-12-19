@@ -5,6 +5,5 @@ dist
 uploads/*
 !uploads/seed
 !uploads/.gitkeep
-data/db.json
 *.log
 .DS_Store
