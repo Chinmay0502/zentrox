@@ -166,7 +166,7 @@ create table if not exists public.site_settings (
   whatsapp_number text not null default '15550192834',
   whatsapp_message text not null default 'Hi ZENTROX, I would like to discuss a creative project for my brand.',
   email text not null default 'zentrox0205@gmail.com',
-  instagram_url text not null default 'https://instagram.com/zentrox.studio',
+  instagram_url text not null default 'https://www.instagram.com/zentrox0205/',
   linkedin_url text not null default 'https://linkedin.com/company/zentrox-studio',
   updated_at timestamptz not null default now()
 );
