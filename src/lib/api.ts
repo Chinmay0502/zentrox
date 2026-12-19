@@ -153,11 +153,14 @@ export async function fetchCategories(): Promise<Category[]> {
       .from('categories')
       .select('*')
       .order('display_order', { ascending: true });
+
     if (error) throw new Error(error.message);
-    return (data as Category[]) || [];
+    return Array.isArray(data) ? (data as Category[]) : [];
   }
+
   try {
-    return await localFetch<Category[]>('/api/categories');
+    const result = await localFetch<Category[] | null>('/api/categories');
+    return Array.isArray(result) ? result : STATIC_CATEGORIES;
   } catch {
     // Graceful static fallback for Vercel / static hosting without backend API
     return STATIC_CATEGORIES;
@@ -226,19 +229,35 @@ export async function fetchProjects(includeAll = false): Promise<Project[]> {
       .select('*, videos:project_videos(*)')
       .order('display_order', { ascending: true })
       .order('created_at', { ascending: false });
+
     if (!includeAll) {
       query = query.eq('is_published', true);
     }
+
     const { data, error } = await query;
     if (error) throw new Error(error.message);
-    return (data as Project[]) || [];
+
+    return (Array.isArray(data) ? data : []).map((project) => ({
+      ...(project as Project),
+      videos: Array.isArray(project.videos) ? project.videos : [],
+    }));
   }
+
   try {
-    return await localFetch<Project[]>(
+    const result = await localFetch<Project[] | null>(
       includeAll ? '/api/projects?all=true' : '/api/projects',
       {},
       includeAll
     );
+
+    return Array.isArray(result)
+      ? result.map((project) => ({
+          ...project,
+          videos: Array.isArray(project.videos) ? project.videos : [],
+        }))
+      : includeAll
+        ? []
+        : STATIC_PROJECTS;
   } catch (err) {
     if (includeAll) throw err;
     // Graceful static fallback for Vercel / static hosting without backend API
@@ -524,8 +543,12 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
       .select('*')
       .eq('id', 1)
       .maybeSingle();
+
     if (error || !data) return DEFAULT_SETTINGS;
+
     return {
+      ...DEFAULT_SETTINGS,
+      ...data,
       budget_options: Array.isArray(data.budget_options)
         ? data.budget_options
         : DEFAULT_SETTINGS.budget_options,
@@ -534,11 +557,25 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
       email: data.email || DEFAULT_SETTINGS.email,
       instagram_url: data.instagram_url || DEFAULT_SETTINGS.instagram_url,
       linkedin_url: data.linkedin_url || DEFAULT_SETTINGS.linkedin_url,
-      updated_at: data.updated_at,
     };
   }
+
   try {
-    return await localFetch<SiteSettings>('/api/settings');
+    const result = await localFetch<SiteSettings | null>('/api/settings');
+
+    if (!result || typeof result !== 'object') {
+      return DEFAULT_SETTINGS;
+    }
+
+    return {
+      ...DEFAULT_SETTINGS,
+      ...result,
+      budget_options: Array.isArray(result.budget_options)
+        ? result.budget_options
+        : DEFAULT_SETTINGS.budget_options,
+      whatsapp_number: result.whatsapp_number || DEFAULT_SETTINGS.whatsapp_number,
+      email: result.email || DEFAULT_SETTINGS.email,
+    };
   } catch {
     return DEFAULT_SETTINGS;
   }
