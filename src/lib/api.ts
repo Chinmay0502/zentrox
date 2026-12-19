@@ -532,7 +532,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   whatsapp_number: '15550192834',
   whatsapp_message: 'Hi ZENTROX, I would like to discuss a creative project for my brand.',
   email: 'zentrox0205@gmail.com',
-  instagram_url: 'https://instagram.com/zentrox.studio',
+  instagram_url: 'https://www.instagram.com/zentrox.studio',
   linkedin_url: 'https://linkedin.com/company/zentrox-studio',
 };
 

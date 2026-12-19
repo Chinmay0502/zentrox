@@ -163,7 +163,7 @@ create policy "Only admins can delete inquiries"
 create table if not exists public.site_settings (
   id integer primary key default 1 check (id = 1),
   budget_options jsonb not null default '["Under $1,000","$1,000 – $2,500","$2,500 – $5,000","$5,000 – $10,000","$10,000+","Flexible / Let''s discuss"]'::jsonb,
-  whatsapp_number text not null default '15550192834',
+  whatsapp_number text not null default '',
   whatsapp_message text not null default 'Hi ZENTROX, I would like to discuss a creative project for my brand.',
   email text not null default 'zentrox0205@gmail.com',
   instagram_url text not null default 'https://www.instagram.com/zentrox0205/',
